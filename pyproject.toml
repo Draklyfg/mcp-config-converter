@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-config-converter"
+version = "0.1.0"
+description = "Convert and validate MCP server configs between AI clients (Claude, Cursor, Windsurf, Cline, VS Code, Zed)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "mcp-config-converter contributors" }]
+keywords = ["mcp", "model-context-protocol", "config", "converter", "claude", "cursor", "vscode"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Draklyfg/mcp-config-converter"
+Repository = "https://github.com/Draklyfg/mcp-config-converter"
+Issues = "https://github.com/Draklyfg/mcp-config-converter/issues"
+
+[project.scripts]
+mcp-config = "mcp_config_converter.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
