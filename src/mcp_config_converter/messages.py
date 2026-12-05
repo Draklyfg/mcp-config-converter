@@ -83,6 +83,15 @@ MESSAGES = {
         "en": "input and output are the same file ({path}); refusing to overwrite the input in place",
         "zh": "输入和输出是同一个文件（{path}），拒绝原地覆盖输入",
     },
+    "err_bad_types": {
+        "en": "{path}: stopped: {reason}. This usually means a field has "
+              "the wrong type (for example 'args' written as a number "
+              "instead of a list, or 'env' as a list instead of an "
+              "object); run validate on the file to find it",
+        "zh": "{path}：已停止：{reason}。这通常是某个字段的类型不对"
+              "（例如 'args' 写成了数字而不是列表，或 'env' 写成了列表"
+              "而不是对象）；可先用 validate 检查这个文件",
+    },
     "err_no_from": {
         "en": "--from is required: the shape of {path} matches several clients ({clients})",
         "zh": "需要指定 --from：{path} 的结构与多个客户端相同（{clients}）",
