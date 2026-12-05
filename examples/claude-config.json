@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/docs"],
+      "env": {"LOG_LEVEL": "info"}
+    },
+    "git": {
+      "command": "uvx",
+      "args": ["mcp-server-git", "--repository", "/home/user/project"]
+    },
+    "remote-api": {
+      "url": "https://mcp.example.com/sse"
+    }
+  }
+}
