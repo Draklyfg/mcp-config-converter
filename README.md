@@ -135,6 +135,10 @@ the step where a remote server meets Zed.
 - Extra top-level keys are the one thing that *is* carried into the
   output (verbatim, with a note); only a collision with the target's
   server-map key turns one into a reported loss.
+- Values with the wrong type (a string for `args`, a list for `env`)
+  are never coerced into the expected shape: they pass through
+  conversion untouched, in every client format, and `validate` is
+  the tool that names them.
 
 ## License
 
