@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/docs"],
+      "disabled": false,
+      "alwaysAllow": ["read_file", "list_directory"]
+    }
+  }
+}
