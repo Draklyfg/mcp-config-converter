@@ -132,7 +132,8 @@ def parse_document(data, client):
     top-level keys, verbatim. Raises ConfigError when the document
     does not have the expected top-level shape at all. Field-level
     problems (wrong types etc.) are left for validate_config; parsing
-    is lenient and preserves what it finds in extras.
+    is lenient and preserves values exactly as found — it never
+    coerces them (no list()/dict() "repairs"), for every client shape.
     """
     spec = CLIENTS[client]
     if not isinstance(data, dict):
@@ -166,11 +167,26 @@ def _parse_entry(name, raw, client):
         cmd = raw.get("command")
         if isinstance(cmd, dict):
             entry.command = cmd.get("path")
-            entry.args = list(cmd.get("args") or [])
-            entry.env = dict(cmd.get("env") or {})
+            # args/env are taken verbatim, exactly like the flat
+            # shapes below: a wrong-typed value (a string for args, a
+            # list for env) is preserved as found so validate_config
+            # can name the problem. Coercing here — list("abc") ->
+            # ["a", "b", "c"], dict([["A", "1"]]) -> {"A": "1"} —
+            # would silently rewrite a broken config into a different
+            # one and hide the breakage.
+            if "args" in cmd:
+                entry.args = cmd["args"]
+            if "env" in cmd:
+                entry.env = cmd["env"]
             for key, value in cmd.items():
                 if key not in ("path", "args", "env"):
                     entry.extras[f"command.{key}"] = value
+        elif "command" in raw:
+            # 'command' is present but not an object, so no path /
+            # args / env can be read from it. Keep it verbatim as an
+            # extra so emitting reports it instead of the value
+            # vanishing on the way through.
+            entry.extras["command"] = cmd
         for key, value in raw.items():
             if key != "command":
                 entry.extras[key] = value
