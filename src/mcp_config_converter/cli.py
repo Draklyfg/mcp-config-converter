@@ -137,6 +137,19 @@ def _write_output(out_path, data, force, lang, input_paths=()):
     return True
 
 
+# Exceptions a malformed field type can raise deep in parse / emit /
+# validate (iterating a number, dict()-ing a string, ...). They are
+# user-input problems, so they surface as the standard plain-language
+# error with exit code 2 — never as a traceback.
+_TYPE_ERRORS = (TypeError, ValueError, AttributeError, KeyError)
+
+
+def _type_error(path, lang, exc):
+    _err(msg("err_bad_types", lang, path=path,
+             reason=f"{type(exc).__name__}: {exc}"))
+    return EXIT_USAGE
+
+
 def _check_client(name, lang):
     if name not in CLIENTS:
         _err(msg("err_unknown_client", lang, name=name,
@@ -164,6 +177,8 @@ def cmd_convert(args, lang):
     except ConfigError as exc:
         _err(f"{args.input}: {exc}")
         return EXIT_USAGE
+    except _TYPE_ERRORS as exc:
+        return _type_error(args.input, lang, exc)
     losses = _report_issues(issues, args.to, lang)
     if losses and args.strict:
         _err(msg("strict_losses", lang))
@@ -208,7 +223,10 @@ def cmd_validate(args, lang):
                      reason=("no known top-level key" if lang == "en"
                              else "没有已知的顶层键")))
             return EXIT_USAGE
-    problems = validate_config(data, client, check_fields=check_fields)
+    try:
+        problems = validate_config(data, client, check_fields=check_fields)
+    except _TYPE_ERRORS as exc:
+        return _type_error(args.path, lang, exc)
     if problems:
         _err(msg("valid_problems", lang, path=args.path, count=len(problems)))
         for en, zh in problems:
@@ -242,6 +260,8 @@ def cmd_merge(args, lang):
         except ConfigError as exc:
             _err(f"{path}: {exc}")
             return EXIT_USAGE
+        except _TYPE_ERRORS as exc:
+            return _type_error(path, lang, exc)
         entries = parsed.entries
         for key, value in parsed.top_extras.items():
             if key not in top_extras:
@@ -271,8 +291,11 @@ def cmd_merge(args, lang):
                 renames.append((base, path, entry.name))
             seen[entry.name] = entry
             all_entries.append(entry)
-    out, issues = emit_config(all_entries, args.client,
-                              top_extras=top_extras)
+    try:
+        out, issues = emit_config(all_entries, args.client,
+                                  top_extras=top_extras)
+    except _TYPE_ERRORS as exc:
+        return _type_error(args.a, lang, exc)
     issues = extra_issues + issues
     if renames:
         _err(msg("collision_header", lang))
@@ -350,6 +373,8 @@ def main(argv=None):
     except ConfigError as exc:  # last-resort guard: never a traceback
         _err(str(exc))
         return EXIT_USAGE
+    except _TYPE_ERRORS as exc:  # same guard for type errors anywhere else
+        return _type_error("input", lang, exc)
 
 
 if __name__ == "__main__":
