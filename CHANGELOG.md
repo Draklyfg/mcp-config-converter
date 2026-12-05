@@ -5,6 +5,28 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.1.1] - 2026-12-05
+
+### Fixed
+
+- Zed `args` given as a string was silently split into individual
+  characters during parsing (`"abc"` became `["a", "b", "c"]`), and a
+  dict became its keys. Zed entries are now parsed exactly like the
+  flat formats: `args`/`env` values are kept verbatim, and
+  `validate` reports the wrong type instead of the value being
+  quietly rewritten.
+- Zed `env` given as a list of pairs was silently converted into an
+  object with `dict(...)`, masking a broken config. It is now kept
+  verbatim and flagged by `validate`, like every other client shape.
+- A Zed `command` that is not an object (e.g. a plain string) was
+  dropped without a word; it is now preserved and reported as a
+  conversion loss.
+- Wrong-typed field values could crash the CLI with a traceback
+  (e.g. Zed `args: 123` raised `TypeError`, Zed `env: "ab"` raised
+  `ValueError`). Type errors anywhere in `convert`, `validate` or
+  `merge` now produce the standard plain-language error and exit
+  code 2.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
